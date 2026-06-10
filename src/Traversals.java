@@ -11,7 +11,13 @@ public class Traversals {
    * @return the sum of leaf node values, or 0 if the tree is null
    */
   public static int sumLeafNodes(TreeNode<Integer> node) {
-    return 0;
+    if(node == null) return 0;
+
+    if(node.left == null && node.right == null){
+      return node.value;
+    }
+
+    return sumLeafNodes(node.left) + sumLeafNodes(node.right);
   }
 
   /**
@@ -23,7 +29,9 @@ public class Traversals {
    * @return the count of internal nodes, or 0 if the tree is null
    */
   public static int countInternalNodes(TreeNode<Integer> node) {
-    return 0;
+    if(node == null || node.left == null && node.right == null) return 0;
+
+    return 1 + countInternalNodes(node.left) + countInternalNodes(node.right);
   }
 
   /**
@@ -37,7 +45,9 @@ public class Traversals {
    * @return a post-order traversal string, or an empty string if the tree is null
    */
   public static <T> String buildPostOrderString(TreeNode<T> node) {
-    return null;
+    if(node == null) return "";
+
+    return buildPostOrderString(node.left) + buildPostOrderString(node.right) + node.value;
   }
 
   /**
@@ -49,7 +59,22 @@ public class Traversals {
    * @return a list of node values in a top-to-bottom order, or an empty list if the tree is null
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
-    return null;
+    List<T> list = new ArrayList<>();
+
+    Queue<TreeNode<T>> queue = new LinkedList<>();
+    queue.add(node);
+    TreeNode<T> current = node;
+    while(!queue.isEmpty()){
+      current = queue.remove();
+      if(current == null) continue;
+
+      list.add(current.value);
+
+      queue.add(current.left);
+      queue.add(current.right);
+    }
+
+    return list;
   }
 
   /**
@@ -60,7 +85,21 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    return 0;
+    Map<Integer,Integer> map = new HashMap<>();
+
+    Stack<TreeNode<Integer>> stack = new Stack<>();
+    stack.push(node);
+    TreeNode<Integer> current = node;
+    while(!stack.isEmpty()){
+      current = stack.pop();
+      if(current == null) continue;
+
+      map.put(current.value,map.getOrDefault(current.value,0)+1);
+
+      stack.push(current.right);
+      stack.push(current.left);
+    }
+    return map.size();
   }
 
   /**
@@ -72,7 +111,15 @@ public class Traversals {
    * @return true if there exists a strictly increasing root-to-leaf path, false otherwise
    */
   public static boolean hasStrictlyIncreasingPath(TreeNode<Integer> node) {
-    return false;
+    if(node == null)return false;
+
+    if(node.left == null && node.right == null) return true;
+
+    boolean left = node.left != null && node.left.value > node.value && hasStrictlyIncreasingPath(node.left);
+    boolean right = node.right != null && node.right.value > node.value && hasStrictlyIncreasingPath(node.right);
+
+
+    return left || right;
   }
 
   // OPTIONAL CHALLENGE
@@ -87,7 +134,10 @@ public class Traversals {
    * @return true if the trees have the same shape, false otherwise
    */
   public static <T> boolean haveSameShape(TreeNode<T> nodeA, TreeNode<T> nodeB) {
-    return false;
+    if(nodeA == null && nodeB == null) return true;
+    if(nodeA == null || nodeB == null) return false;
+
+    return haveSameShape(nodeA.left, nodeB.left) && haveSameShape(nodeA.right, nodeB.right);
   }
 
 
@@ -119,6 +169,41 @@ public class Traversals {
    * @return a list of lists, where each inner list represents a root-to-leaf path in pre-order
    */
   public static <T> List<List<T>> findAllRootToLeafPaths(TreeNode<T> node) {
-    return null;
+    List<List<T>> list = new ArrayList<>();//Create list that will be returned
+    if(node == null)return list;
+    Stack<TreeNode<T>> stack = new Stack<>(); // Create stack to go through Tree
+
+    TreeNode<T> current = node; // Define current
+    stack.push(current);// add current to stack;
+    
+    int i = 0; //index to move through paths
+    
+    list.add(new ArrayList<>()); // Add base path
+    System.out.println(list);
+    while(!stack.isEmpty()){ // while stack not empty
+      current = stack.pop(); // current is the most recent thing from the stack
+      
+      if(current == null){ // pass null
+        continue;
+      }
+      list.get(i).add(current.value); // add current node to path
+      
+      if(current.left != null && current.right != null){ // if path splits make a copy
+        list.add(i+1,new ArrayList<>(List.copyOf(list.get(i))));
+      }
+
+      if(current.left == null && current.right == null){ // if current is a leaf node
+        i++; // move to next path
+
+      } else {
+
+        stack.push(current.right);
+        stack.push(current.left);
+      }
+
+      
+    }
+
+    return list;
   }
 }
