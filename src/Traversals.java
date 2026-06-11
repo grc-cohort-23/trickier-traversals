@@ -11,7 +11,9 @@ public class Traversals {
    * @return the sum of leaf node values, or 0 if the tree is null
    */
   public static int sumLeafNodes(TreeNode<Integer> node) {
-    return 0;
+    if(node == null) return 0;
+    if(node.left == null && node.right == null) return node.value;
+    return sumLeafNodes(node.left) + sumLeafNodes(node.right);
   }
 
   /**
@@ -23,7 +25,9 @@ public class Traversals {
    * @return the count of internal nodes, or 0 if the tree is null
    */
   public static int countInternalNodes(TreeNode<Integer> node) {
-    return 0;
+    if(node == null) return 0;
+    if(node.left == null && node.right == null) return 0;
+    return countInternalNodes(node.left) + countInternalNodes(node.right) + 1;
   }
 
   /**
@@ -37,7 +41,12 @@ public class Traversals {
    * @return a post-order traversal string, or an empty string if the tree is null
    */
   public static <T> String buildPostOrderString(TreeNode<T> node) {
-    return null;
+    if(node == null) return "";
+    String result = "";
+    result += buildPostOrderString(node.left);
+    result+= buildPostOrderString(node.right);
+    result += node.value + "";
+    return result; 
   }
 
   /**
@@ -49,7 +58,18 @@ public class Traversals {
    * @return a list of node values in a top-to-bottom order, or an empty list if the tree is null
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
-    return null;
+    Queue<TreeNode<T>> queue = new LinkedList<>();
+    List<T> result = new ArrayList<>();
+
+    queue.offer(node);
+    while(!queue.isEmpty()){
+      TreeNode<T> current = queue.remove();
+      if(current == null) continue;
+      result.add(current.value);
+      queue.offer(current.left);
+      queue.offer(current.right);
+    }
+    return result;
   }
 
   /**
@@ -60,7 +80,19 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    return 0;
+    Stack<TreeNode<Integer>> stack = new Stack<>();
+    Set<Integer> set = new HashSet<>();
+    stack.push(node);
+
+    while(!stack.isEmpty()){
+      TreeNode<Integer> current = stack.pop();
+      if(current == null) continue;
+      set.add(current.value);
+      stack.push(current.right);
+      stack.push(current.left);
+    }
+
+    return set.size();
   }
 
   /**
