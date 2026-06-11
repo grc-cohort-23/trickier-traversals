@@ -11,7 +11,9 @@ public class Traversals {
    * @return the sum of leaf node values, or 0 if the tree is null
    */
   public static int sumLeafNodes(TreeNode<Integer> node) {
-    return 0;
+    if(node==null) return 0;
+    if(sumLeafNodes(node.left) + sumLeafNodes(node.right) == 0) return node.value;
+    return sumLeafNodes(node.left) + sumLeafNodes(node.right);
   }
 
   /**
@@ -23,7 +25,7 @@ public class Traversals {
    * @return the count of internal nodes, or 0 if the tree is null
    */
   public static int countInternalNodes(TreeNode<Integer> node) {
-    return 0;
+    return node == null || (node.left==null && node.right ==null) ? 0 : 1 + countInternalNodes(node.right) + countInternalNodes(node.left);
   }
 
   /**
@@ -37,7 +39,7 @@ public class Traversals {
    * @return a post-order traversal string, or an empty string if the tree is null
    */
   public static <T> String buildPostOrderString(TreeNode<T> node) {
-    return null;
+    return node == null ? "" : buildPostOrderString(node.left) + buildPostOrderString(node.right)+ node.value;
   }
 
   /**
@@ -49,7 +51,7 @@ public class Traversals {
    * @return a list of node values in a top-to-bottom order, or an empty list if the tree is null
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
-    return null;
+    return node == null ? <T> new List<T>() : 
   }
 
   /**
@@ -60,7 +62,11 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    return 0;
+    if(node == null) return 0;
+    int dif = 0;
+    if(node.left != null) (node.left.value == node.value) ? dif-- : dif++;
+    if(node.right !=null) (node.right.value == node.value) ? dif-- : dif++;
+    return dif + countDistinctValues(node.right) + countDistinctValues(node.right);
   }
 
   /**
@@ -119,6 +125,27 @@ public class Traversals {
    * @return a list of lists, where each inner list represents a root-to-leaf path in pre-order
    */
   public static <T> List<List<T>> findAllRootToLeafPaths(TreeNode<T> node) {
+    List<List<T>> product = new ArrayList<>();
+   
+
     return null;
   }
+
+
+  // public static List<List<T>> findRoot(TreeNode<T> node, List<T> soFar) {
+  //   List<List<T>> product = new ArrayList<>();
+  //   if(node == null) {
+  //     product.add(soFar);
+  //     return product;
+  //   }
+  //   soFar.add(node.value);
+  //   product.add(soFar);
+  //   for(List<?> theLeft : findRoot(node.left)){
+  //     product.add(theLeft);
+  //   }
+  //   for(List<?> theRight : findRoot(node.right)){
+  //     product.add(theRight);
+  //   }
+  //   return product;
+  // }
 }
