@@ -67,7 +67,8 @@ public class Traversals {
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
     List<T> result = new ArrayList<>();
-    if (node == null) return result;
+    if (node == null)
+      return result;
     Queue<TreeNode<T>> queue = new LinkedList<>();
     queue.offer(node);
     while (!queue.isEmpty()) {
@@ -93,12 +94,14 @@ public class Traversals {
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
     Set<Integer> distinct = new HashSet<>();
-    Stack<TreeNode<Integer>> stack= new Stack<>();
+    Stack<TreeNode<Integer>> stack = new Stack<>();
     stack.push(node);
     while (!stack.isEmpty()) {
       TreeNode<Integer> current = stack.pop();
-      if (current == null) continue;
-      if(!distinct.contains(current.value)) distinct.add(current.value);
+      if (current == null)
+        continue;
+      if (!distinct.contains(current.value))
+        distinct.add(current.value);
       stack.push(current.right);
       stack.push(current.left);
     }
@@ -116,6 +119,13 @@ public class Traversals {
    *         otherwise
    */
   public static boolean hasStrictlyIncreasingPath(TreeNode<Integer> node) {
+    if (node == null)return false;
+    
+    if (node.left == null && node.right == null)return true;
+
+    if (node.left != null && node.value < node.left.value && hasStrictlyIncreasingPath(node.left))return true;
+    if (node.right != null && node.value < node.right.value && hasStrictlyIncreasingPath(node.right)) return true;
+
     return false;
   }
 
