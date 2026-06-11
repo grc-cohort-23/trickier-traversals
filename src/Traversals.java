@@ -79,7 +79,7 @@ public class Traversals {
         queue.offer(current.left);
       if (current.right != null)
         queue.offer(current.right);
-      
+
     }
     return result;
   }
@@ -92,7 +92,17 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    return 0;
+    Set<Integer> distinct = new HashSet<>();
+    Stack<TreeNode<Integer>> stack= new Stack<>();
+    stack.push(node);
+    while (!stack.isEmpty()) {
+      TreeNode<Integer> current = stack.pop();
+      if (current == null) continue;
+      if(!distinct.contains(node.value)) distinct.add(node.value);
+      stack.push(current.right);
+      stack.push(current.left);
+    }
+    return distinct.size();
   }
 
   /**
