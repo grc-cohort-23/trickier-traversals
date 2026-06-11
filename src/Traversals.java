@@ -11,7 +11,9 @@ public class Traversals {
    * @return the sum of leaf node values, or 0 if the tree is null
    */
   public static int sumLeafNodes(TreeNode<Integer> node) {
-    return 0;
+    if (node == null) return 0;
+    if (node.left == null && node.right == null) return node.value;
+    return sumLeafNodes(node.left)+sumLeafNodes(node.right);
   }
 
   /**
@@ -23,6 +25,8 @@ public class Traversals {
    * @return the count of internal nodes, or 0 if the tree is null
    */
   public static int countInternalNodes(TreeNode<Integer> node) {
+    if (node == null) return 0;
+    if (node.left != null || node.right != null) return 1 + countInternalNodes(node.left) + countInternalNodes(node.right);
     return 0;
   }
 
@@ -37,7 +41,8 @@ public class Traversals {
    * @return a post-order traversal string, or an empty string if the tree is null
    */
   public static <T> String buildPostOrderString(TreeNode<T> node) {
-    return null;
+    if (node == null) return "";
+    return buildPostOrderString(node.left) + buildPostOrderString(node.right) + node.value.toString();
   }
 
   /**
@@ -49,7 +54,19 @@ public class Traversals {
    * @return a list of node values in a top-to-bottom order, or an empty list if the tree is null
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
-    return null;
+    ArrayList<T> list = new ArrayList<>();
+    Queue<TreeNode<T>> queue = new LinkedList<>();
+    queue.add(node);
+
+    while (!queue.isEmpty()) {
+      TreeNode<T> current = queue.poll();
+      if (current == null) continue;
+      list.add(current.value);
+      queue.add(current.left);
+      queue.add(current.right);
+    }
+
+    return list;
   }
 
   /**
@@ -60,7 +77,24 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    return 0;
+    Stack<TreeNode<Integer>> stack = new Stack<>();
+    Set<Integer> values = new HashSet<>();
+    int distinctValues = 0;
+
+    stack.push(node);
+
+    while (!stack.isEmpty()) {
+      TreeNode<Integer> current = stack.pop();
+      if (current == null) continue;
+      if (!values.contains(current.value)) {
+        values.add(current.value);
+        distinctValues++;
+      }
+      stack.push(current.left);
+      stack.push(current.right);
+    }
+
+    return distinctValues;
   }
 
   /**
@@ -72,6 +106,21 @@ public class Traversals {
    * @return true if there exists a strictly increasing root-to-leaf path, false otherwise
    */
   public static boolean hasStrictlyIncreasingPath(TreeNode<Integer> node) {
+    // If the first node is null, return false
+    if (node == null) return false;
+    Stack<TreeNode<Integer>> stack = new Stack<>();
+    stack.push(node);
+
+    while (!stack.isEmpty()) {
+      TreeNode<Integer> current = stack.pop();
+      // If either child of this node has a greater value, add it to the stack of nodes to check
+      if (current.left != null && current.left.value > current.value) stack.push(current.left);
+      if (current.right != null && current.right.value > current.value) stack.push(current.right);
+      // If this node has no children, it is a leaf and was successfully reached
+      if (current.left == null && current.right == null) return true;
+    }
+
+    // If a leaf was never reached, return false
     return false;
   }
 
@@ -87,9 +136,25 @@ public class Traversals {
    * @return true if the trees have the same shape, false otherwise
    */
   public static <T> boolean haveSameShape(TreeNode<T> nodeA, TreeNode<T> nodeB) {
-    return false;
+    // If these are literally the same nodes, or are both null, return true
+    if (nodeA == nodeB)
+      return true;
+    if (nodeA == null || nodeB == null) 
+      return false;
+
+    return haveSameShape(nodeA.left,nodeB.left) && haveSameShape(nodeA.right,nodeB.right);
   }
 
+
+  // For a Tree of size one, I need to return [[rootValue]]
+  // For a full Tree 2 layers deep, I need to return
+  // [[rootValue,left],[rootValue,right]]
+  // For a full Tree 3 layers deep, I need to return
+  // [[rootValue,left,left2],[rootValue,left2,leftright],[rootValue,right,rightleft],[rootValue,right,right2]]
+
+  // What if instead of working downwards to create the list, I worked upwards?
+  // Every leaf will return to the root, so find every leaf, and for every leaf,
+  // create a list.
 
   // OPTIONAL CHALLENGE
   // Very challenging!
@@ -119,6 +184,57 @@ public class Traversals {
    * @return a list of lists, where each inner list represents a root-to-leaf path in pre-order
    */
   public static <T> List<List<T>> findAllRootToLeafPaths(TreeNode<T> node) {
-    return null;
+    List<List<T>> listOfLists = new ArrayList<>();
+    if (node == null) return listOfLists;
+    
+    // Call the helper method
+    List<Stack<T>> leafStacks = findLeafPaths(node);
+
+    // Convert to stacks to lists
+    for (Stack<T> leafStack : leafStacks) {
+      List<T> newList = new ArrayList<>();
+      while (!leafStack.isEmpty()) {
+        newList.add(leafStack.pop());
+      }
+      listOfLists.add(newList);
+    }
+
+    return listOfLists;
+  }
+
+  // Returns a List of Stacks representing a path from the given node to every leaf.
+  // Uses a Stack specifically for layering purposes. 
+  // Should probably use a List instead.
+  private static <T> List<Stack<T>> findLeafPaths(TreeNode<T> node) {
+    if (node == null) return new ArrayList<>();
+    // If this is a leaf, create a new path to return to the top with
+    if (node.left == null && node.right == null) {
+      Stack<T> leafPath = new Stack<>();
+      leafPath.push(node.value);
+      // Create a list to store this INDIVIDUAL path.
+      List<Stack<T>> newList = new ArrayList<>();
+      newList.add(leafPath);
+      return newList;
+    } 
+    else {
+      // Get the list of paths to the left and right
+      List<Stack<T>> leafPathsLeft = findLeafPaths(node.left);
+      List<Stack<T>> leafPathsRight = findLeafPaths(node.right);
+      // If there is a direct leaf, there is only one Stack here.
+      for (Stack<T> path : leafPathsLeft) {
+        // Add self to the top of all of the left paths
+        path.push(node.value);
+      }
+      for (Stack<T> path : leafPathsRight) {
+        // Add self to the top of all of the right paths
+        path.push(node.value);
+      }
+
+      // Combine all the paths into one list
+      List<Stack<T>> leafPaths = new ArrayList<>();
+      leafPaths.addAll(leafPathsLeft);
+      leafPaths.addAll(leafPathsRight);
+      return leafPaths;
+    }
   }
 }
