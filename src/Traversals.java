@@ -51,8 +51,18 @@ public class Traversals {
    * @return a list of node values in a top-to-bottom order, or an empty list if the tree is null
    */
   public static <T> List<T> collectLevelOrderValues(TreeNode<T> node) {
-    return node == null ? <T> new List<T>() : 
-  }
+    List<T> toBeReturned = new ArrayList<>();
+    if (node == null) return toBeReturned;
+    Queue<TreeNode<T>> queue = new LinkedList<>();
+    queue.add(node);
+    while (!queue.isEmpty()) {
+        TreeNode<T> current = queue.poll();
+        toBeReturned.add(current.value);
+        if (current.left != null)  queue.add(current.left);
+        if (current.right != null) queue.add(current.right);
+    }
+    return toBeReturned;
+}
 
   /**
    * Counts the distinct values in the given tree.
@@ -62,11 +72,16 @@ public class Traversals {
    * @return the number of unique values in the tree, or 0 if the tree is null
    */
   public static int countDistinctValues(TreeNode<Integer> node) {
-    if(node == null) return 0;
-    int dif = 0;
-    if(node.left != null) (node.left.value == node.value) ? dif-- : dif++;
-    if(node.right !=null) (node.right.value == node.value) ? dif-- : dif++;
-    return dif + countDistinctValues(node.right) + countDistinctValues(node.right);
+    Set<Integer> seen = new HashSet<>();
+    collectValues(node, seen);
+    return seen.size();
+}
+
+  public static void collectValues(TreeNode<Integer> node, Set<Integer> seen) {
+      if (node == null) return;
+      seen.add(node.value);
+      collectValues(node.left, seen);
+      collectValues(node.right, seen);
   }
 
   /**
@@ -78,74 +93,13 @@ public class Traversals {
    * @return true if there exists a strictly increasing root-to-leaf path, false otherwise
    */
   public static boolean hasStrictlyIncreasingPath(TreeNode<Integer> node) {
-    return false;
+    if (node == null) return false;
+    return isMore(node, Integer.MIN_VALUE);
+}
+
+  public static boolean isMore(TreeNode<Integer> node, int prevValue) {
+      if (node.value <= prevValue) return false;
+      if (node.left == null && node.right == null) return true;
+      return isMore(node.left, node.value)|| isMore(node.right, node.value);
   }
-
-  // OPTIONAL CHALLENGE
-  /**
-   * Checks if two trees have the same shape. Two trees have the same shape
-   * if they have exactly the same arrangement of nodes, irrespective of the node values.
-   * If both trees are null, returns true. If one is null and the other is not, returns false.
-   *
-   * @param nodeA the node of the first tree
-   * @param nodeB the node of the second tree
-   * @param <T>   the type of values stored in the trees
-   * @return true if the trees have the same shape, false otherwise
-   */
-  public static <T> boolean haveSameShape(TreeNode<T> nodeA, TreeNode<T> nodeB) {
-    return false;
-  }
-
-
-  // OPTIONAL CHALLENGE
-  // Very challenging!
-  // Hints:
-  // List.copyOf may be helpful
-  // Consider adding a helper method
-  // Consider keeping the current path in a separate variable
-  // Consider removing the current node from the current path after the node's subtrees have been traversed.
-  /**
-   * Finds all paths from the root to every leaf in the given tree.
-   * Each path is represented as a list of node values from root to leaf.
-   * The paths should be added pre-order.
-   * If node is null, returns an empty list.
-   * 
-   * Example:
-   *
-   *         1
-   *        / \
-   *       2   3
-   *      / \    \
-   *     4   5    6
-   * 
-   * Expected output:
-   *   [[1, 2, 4], [1, 2, 5], [1, 3, 6]]
-   * 
-   * @param node the root node of the tree
-   * @return a list of lists, where each inner list represents a root-to-leaf path in pre-order
-   */
-  public static <T> List<List<T>> findAllRootToLeafPaths(TreeNode<T> node) {
-    List<List<T>> product = new ArrayList<>();
-   
-
-    return null;
-  }
-
-
-  // public static List<List<T>> findRoot(TreeNode<T> node, List<T> soFar) {
-  //   List<List<T>> product = new ArrayList<>();
-  //   if(node == null) {
-  //     product.add(soFar);
-  //     return product;
-  //   }
-  //   soFar.add(node.value);
-  //   product.add(soFar);
-  //   for(List<?> theLeft : findRoot(node.left)){
-  //     product.add(theLeft);
-  //   }
-  //   for(List<?> theRight : findRoot(node.right)){
-  //     product.add(theRight);
-  //   }
-  //   return product;
-  // }
 }
