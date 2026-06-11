@@ -98,7 +98,7 @@ public class Traversals {
     while (!stack.isEmpty()) {
       TreeNode<Integer> current = stack.pop();
       if (current == null) continue;
-      if(!distinct.contains(node.value)) distinct.add(node.value);
+      if(!distinct.contains(current.value)) distinct.add(current.value);
       stack.push(current.right);
       stack.push(current.left);
     }
