@@ -159,7 +159,6 @@ public class Traversals {
   public static <T> boolean haveSameShape(TreeNode<T> nodeA, TreeNode<T> nodeB) {
     if(nodeA == null && nodeB == null) { return true; }
     if(nodeA == null || nodeB == null) { return false; }
-    if(nodeA.value != nodeB.value) { return false; }
     return haveSameShape(nodeA.left, nodeB.left) && haveSameShape(nodeA.right, nodeB.right);
   }
 
